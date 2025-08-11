@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>唐探1900 - 精苏的博客</title>
+    <link rel="shortcut icon" type="images/x-icon" href="https://www.lhlnb.top/icon/favicon_player.ico" />
+    <link rel="stylesheet" type="text/css" href="css/index.css" />
+    <link rel="stylesheet" type="text/css" href="css/mui-player.min.css" />
+    <!-- 引入 hls.js -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+<body>
+    <div id="title" align="center">
+        <span>唐探1900</span>
+    </div>
+    <div id="bar_all">
+        <div id="bar_text" align="center">
+            <span>loading...</span>
+            <span>ヾ(≧▽≦*)o</span>
+        </div>
+        <div id="bar_border"></div>
+        <div id="bar"></div>
+    </div>
+    <div id="player" style="position: relative; width: 100%; max-width: 800px; margin: auto;">
+        <!-- 封面图 -->
+        <img id="posterImage" src="image/videoCover.jpg" alt="视频封面" 
+             style="width: 100%; cursor: pointer;">
+        <!-- 播放按钮 -->
+        <div id="playButton" 
+             style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                    width: 80px; height: 80px; background: rgba(0,0,0,0.5); border-radius: 50%;
+                    display: flex; justify-content: center; align-items: center; cursor: pointer;">
+            <span style="font-size: 50px; color: white;">▶</span>
+        </div>
+        <!-- 播放器容器 -->
+        <div id="player1" style="display:none;"></div>
+    </div>
+    <div align="center">
+        <p id="info">
+            <a class="a_info" href="https://www.jingsublog.top/about/" target="_blank">关于我</a>
+            <a class="a_info" href="https://www.jingsublog.top/" target="_blank">首页传送门</a>
+            <br>
+            Copyright © 2021-2022 JSBLOG All Rights Reserved.
+            <br>
+        </p>
+    </div>
+    <script src="js/mui-player-desktop-plugin.min.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/mui-player.min.js" type="text/javascript" charset="utf-8"></script>
+    <script type="text/javascript">
+        // m3u8 文件路径（同级目录）
+        var videoSrc = './1.m3u8';
+
+        // 提前初始化 MuiPlayer，保证 mp.video 存在
+        var mp = new MuiPlayer({
+            container: '#player1',
+            title: '唐探1900',
+            src: videoSrc, // 先放地址，点击后再用 hls.js 接管
+            autoplay: false,
+            lang: 'zh-cn',
+            themeColor: '#fb7299',
+            height: '500px',
+            volume: 0.8,
+            poster: 'image/videoCover.jpg',
+            plugins: [
+                new MuiPlayerDesktopPlugin({
+                    customSetting: [
+                        {
+                            functions: '画质',
+                            model: 'select',
+                            show: true,
+                            zIndex: 2,
+                            childConfig: [
+                                {functions: '1080P', selected: true}
+                            ],
+                            onToggle: function(data, selected, back) {}
+                        },
+                    ],
+                    contextmenu: [
+                        { name: 'copyPlayUrl', context: '右键菜单', show: true }
+                    ],
+                })
+            ],
+        });
+
+        // 点击封面才加载 m3u8
+        document.getElementById('playButton').addEventListener('click', function() {
+            document.getElementById('posterImage').style.display = 'none';
+            document.getElementById('playButton').style.display = 'none';
+            document.getElementById('player1').style.display = 'block';
+
+            if (Hls.isSupported()) {
+                var hls = new Hls();
+                hls.loadSource(videoSrc);
+                hls.attachMedia(mp.video);
+                mp.play();
+            } else if (mp.video.canPlayType('application/vnd.apple.mpegurl')) {
+                mp.video.src = videoSrc;
+                mp.play();
+            } else {
+                alert('当前浏览器不支持播放 m3u8，请使用 Safari 或安装 hls.js 支持的浏览器');
+            }
+        });
+    </script>
+
+    <!-- IIS 配置提示 -->
+    <!--
+    如果使用 IIS，需要添加以下 MIME 类型，否则 m3u8/ts 文件无法正常访问：
+    .m3u8  -> application/vnd.apple.mpegurl
+    .ts    -> video/mp2t
+    -->
+</body>
+</html>
